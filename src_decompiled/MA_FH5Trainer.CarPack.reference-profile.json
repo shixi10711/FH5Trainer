@@ -1,0 +1,35 @@
+{
+  "version": "1.688.109.0",
+  "timestamp": 1770649234,
+  "image_size": 180391936,
+  "position_type_rva": 159918328,
+  "position_type_alias": "88433376650734",
+  "position_pointer_offset": 152,
+  "position_xyz_offset": 144,
+  "row_id_width": 4,
+  "evidence": "Read-only live FH5 PID 6904: 40 validated positions; 933 model IDs, 47 EliminatorCars rows and 45 EliminatorLoot rows. Numeric RTTI requires exact owning PE and type descriptor match.",
+  "additional_builds": [
+    {
+      "version": "Xbox package 3.688.109.0",
+      "timestamp": 1770648920,
+      "image_size": 176009216,
+      "position_type_rva": 155822520,
+      "position_type_alias": "52742198402569",
+      "position_pointer_offset": 152,
+      "position_xyz_offset": 144,
+      "row_id_width": 4,
+      "evidence": "20261109_025116_8944(1)/xbox-diagnostics.log: Microsoft/UWP PE and RTTI captured at the named pickup candidate's preferred pointer. Alias and PE identity observed; 152/144 coordinate layout retained from reference and requires in-game verification."
+    },
+    {
+      "version": "Steam 1.688.317.0",
+      "timestamp": 1793966419,
+      "image_size": 180391936,
+      "position_type_rva": 159918328,
+      "position_type_alias": "120125940333596",
+      "position_pointer_offset": 152,
+      "position_xyz_offset": 144,
+      "row_id_width": 4,
+      "evidence": "20261202_235428_13868: observed Steam PE identity, position RTTI alias and type RVA. Coordinate offsets retained; real customer validation required."
+    }
+  ]
+}

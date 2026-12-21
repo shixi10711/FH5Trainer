@@ -1,0 +1,317 @@
+{
+  "0x00000002": {
+    "level": 2,
+    "car": "PEU 205T16 84",
+    "car_id": 1591,
+    "car_row_id": 2,
+    "asset": "PEU_205T16_84"
+  },
+  "0x00000003": {
+    "level": 2,
+    "car": "VW GolfR 10",
+    "car_id": 1231,
+    "car_row_id": 3,
+    "asset": "VW_GolfR_10"
+  },
+  "0x00000004": {
+    "level": 2,
+    "car": "POR CarreraRS 73",
+    "car_id": 260,
+    "car_row_id": 4,
+    "asset": "POR_CarreraRS_73"
+  },
+  "0x00000005": {
+    "level": 2,
+    "car": "AUD RS6 03",
+    "car_id": 420,
+    "car_row_id": 5,
+    "asset": "AUD_RS6_03"
+  },
+  "0x00000006": {
+    "level": 2,
+    "car": "FOR 1 EscortMk1 67",
+    "car_id": 3183,
+    "car_row_id": 6,
+    "asset": "FOR_1_EscortMk1_67"
+  },
+  "0x00000007": {
+    "level": 3,
+    "car": "AUD SportQuattro 83",
+    "car_id": 633,
+    "car_row_id": 7,
+    "asset": "AUD_SportQuattro_83"
+  },
+  "0x00000008": {
+    "level": 3,
+    "car": "FOR FocusRS 03",
+    "car_id": 2019,
+    "car_row_id": 8,
+    "asset": "FOR_FocusRS_03"
+  },
+  "0x00000009": {
+    "level": 3,
+    "car": "HYU VelosterN 19",
+    "car_id": 2872,
+    "car_row_id": 9,
+    "asset": "HYU_VelosterN_19"
+  },
+  "0x0000000A": {
+    "level": 3,
+    "car": "POR 00 MacanRR 18",
+    "car_id": 3187,
+    "car_row_id": 10,
+    "asset": "POR_00_MacanRR_18"
+  },
+  "0x0000000B": {
+    "level": 3,
+    "car": "VOL V60Polestar 15",
+    "car_id": 2586,
+    "car_row_id": 11,
+    "asset": "VOL_V60Polestar_15"
+  },
+  "0x0000000C": {
+    "level": 4,
+    "car": "BMW X5M 11",
+    "car_id": 1350,
+    "car_row_id": 12,
+    "asset": "BMW_X5M_11"
+  },
+  "0x0000000D": {
+    "level": 4,
+    "car": "AUD S1 15",
+    "car_id": 2179,
+    "car_row_id": 13,
+    "asset": "AUD_S1_15"
+  },
+  "0x0000000E": {
+    "level": 4,
+    "car": "SUB WRXSTi 11",
+    "car_id": 1323,
+    "car_row_id": 14,
+    "asset": "SUB_WRXSTi_11"
+  },
+  "0x0000000F": {
+    "level": 4,
+    "car": "MIT LancerEvoXGSR 08",
+    "car_id": 1009,
+    "car_row_id": 15,
+    "asset": "MIT_LancerEvoXGSR_08"
+  },
+  "0x00000010": {
+    "level": 4,
+    "car": "MIN JCWBuggy 18",
+    "car_id": 3132,
+    "car_row_id": 16,
+    "asset": "MIN_JCWBuggy_18"
+  },
+  "0x00000011": {
+    "level": 5,
+    "car": "POR 65 911Desert 85",
+    "car_id": 3188,
+    "car_row_id": 17,
+    "asset": "POR_65_911Desert_85"
+  },
+  "0x00000012": {
+    "level": 5,
+    "car": "MAS LevanteS 17",
+    "car_id": 2865,
+    "car_row_id": 18,
+    "asset": "MAS_LevanteS_17"
+  },
+  "0x00000013": {
+    "level": 5,
+    "car": "FOR 2069 BroncoR 20",
+    "car_id": 3404,
+    "car_row_id": 19,
+    "asset": "FOR_2069_BroncoR_20"
+  },
+  "0x00000014": {
+    "level": 5,
+    "car": "FOR DebertiF150 18",
+    "car_id": 3109,
+    "car_row_id": 20,
+    "asset": "FOR_DebertiF150_18"
+  },
+  "0x00000015": {
+    "level": 5,
+    "car": "FOR FocusRS 17",
+    "car_id": 2357,
+    "car_row_id": 21,
+    "asset": "FOR_FocusRS_17"
+  },
+  "0x00000016": {
+    "level": 6,
+    "car": "AUD RS7 13",
+    "car_id": 2009,
+    "car_row_id": 22,
+    "asset": "AUD_RS7_13"
+  },
+  "0x00000017": {
+    "level": 6,
+    "car": "POR 186 959 86",
+    "car_id": 3031,
+    "car_row_id": 23,
+    "asset": "POR_186_959_86"
+  },
+  "0x00000018": {
+    "level": 6,
+    "car": "PEN Cholla 11",
+    "car_id": 2515,
+    "car_row_id": 24,
+    "asset": "PEN_Cholla_11"
+  },
+  "0x00000019": {
+    "level": 6,
+    "car": "EXO ExocetOffRoad 18",
+    "car_id": 3089,
+    "car_row_id": 25,
+    "asset": "EXO_ExocetOffRoad_18"
+  },
+  "0x0000001A": {
+    "level": 6,
+    "car": "ARI Nomad 16",
+    "car_id": 2430,
+    "car_row_id": 26,
+    "asset": "ARI_Nomad_16"
+  },
+  "0x0000001B": {
+    "level": 7,
+    "car": "JEE Trailcat 17",
+    "car_id": 2742,
+    "car_row_id": 27,
+    "asset": "JEE_Trailcat_17"
+  },
+  "0x0000001C": {
+    "level": 7,
+    "car": "MER AMGGT4 18",
+    "car_id": 3064,
+    "car_row_id": 28,
+    "asset": "MER_AMGGT4_18"
+  },
+  "0x0000001D": {
+    "level": 7,
+    "car": "FER 24 330P4 67",
+    "car_id": 2793,
+    "car_row_id": 29,
+    "asset": "FER_24_330P4_67"
+  },
+  "0x0000001E": {
+    "level": 7,
+    "car": "FOR Bronco 21",
+    "car_id": 3489,
+    "car_row_id": 30,
+    "asset": "FOR_Bronco_21"
+  },
+  "0x0000001F": {
+    "level": 7,
+    "car": "POR Cayenne 18",
+    "car_id": 2773,
+    "car_row_id": 31,
+    "asset": "POR_Cayenne_18"
+  },
+  "0x00000020": {
+    "level": 8,
+    "car": "MG Metro6R4 86",
+    "car_id": 2147,
+    "car_row_id": 32,
+    "asset": "MG_Metro6R4_86"
+  },
+  "0x00000021": {
+    "level": 8,
+    "car": "NIS GTR 17",
+    "car_id": 2618,
+    "car_row_id": 33,
+    "asset": "NIS_GTR_17"
+  },
+  "0x00000022": {
+    "level": 8,
+    "car": "LAM LP6704SV 10",
+    "car_id": 1173,
+    "car_row_id": 34,
+    "asset": "LAM_LP6704SV_10"
+  },
+  "0x00000023": {
+    "level": 8,
+    "car": "RJ 37 Pro2Truck 16",
+    "car_id": 2663,
+    "car_row_id": 35,
+    "asset": "RJ_37_Pro2Truck_16"
+  },
+  "0x00000024": {
+    "level": 8,
+    "car": "CHE CamaroZL1 17",
+    "car_id": 2739,
+    "car_row_id": 36,
+    "asset": "CHE_CamaroZL1_17"
+  },
+  "0x00000025": {
+    "level": 9,
+    "car": "FOR 14 FiestaGRC 17",
+    "car_id": 2937,
+    "car_row_id": 37,
+    "asset": "FOR_14_FiestaGRC_17"
+  },
+  "0x00000026": {
+    "level": 9,
+    "car": "FOR HooniganEscortCosworth 91",
+    "car_id": 2984,
+    "car_row_id": 38,
+    "asset": "FOR_HooniganEscortCosworth_91"
+  },
+  "0x00000027": {
+    "level": 9,
+    "car": "JEE Trackhawk 18",
+    "car_id": 2841,
+    "car_row_id": 39,
+    "asset": "JEE_Trackhawk_18"
+  },
+  "0x00000028": {
+    "level": 9,
+    "car": "VW 34 BeetleGRC 17",
+    "car_id": 3007,
+    "car_row_id": 40,
+    "asset": "VW_34_BeetleGRC_17"
+  },
+  "0x00000029": {
+    "level": 9,
+    "car": "FOR FocusRSRXG10 16",
+    "car_id": 3115,
+    "car_row_id": 41,
+    "asset": "FOR_FocusRSRXG10_16"
+  },
+  "0x0000002A": {
+    "level": 10,
+    "car": "FOR HooniganRS200 86",
+    "car_id": 3119,
+    "car_row_id": 42,
+    "asset": "FOR_HooniganRS200_86"
+  },
+  "0x0000002B": {
+    "level": 10,
+    "car": "MER AMGOne 21",
+    "car_id": 3650,
+    "car_row_id": 43,
+    "asset": "MER_AMGOne_21"
+  },
+  "0x0000002C": {
+    "level": 10,
+    "car": "LAM Bellissima 17",
+    "car_id": 2616,
+    "car_row_id": 44,
+    "asset": "LAM_Bellissima_17"
+  },
+  "0x0000002D": {
+    "level": 10,
+    "car": "FUN F9 18",
+    "car_id": 2935,
+    "car_row_id": 45,
+    "asset": "FUN_F9_18"
+  },
+  "0x0000002E": {
+    "level": 10,
+    "car": "FOR 25 Ultra4Bronco 17",
+    "car_id": 3128,
+    "car_row_id": 46,
+    "asset": "FOR_25_Ultra4Bronco_17"
+  }
+}

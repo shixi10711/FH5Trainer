@@ -1,0 +1,761 @@
+[
+  {
+    "id": "garage",
+    "name": "车辆车库",
+    "en": "GARAGE",
+    "intro": "车展、升级与车库整理，集中到一个入口。",
+    "source": "Autoshow.xaml / Garage.xaml",
+    "sections": [
+      {
+        "name": "车展与升级",
+        "items": [
+          [
+            "all-cars",
+            "显示所有车辆",
+            "toggle",
+            "车展中显示所有车辆 包括平常买不到的稀有车",
+            "Autoshow.ExecuteSqlCommand"
+          ],
+          [
+            "rare-cars",
+            "仅显示稀有车辆",
+            "toggle",
+            "车展中仅显示平常买不到的稀有车",
+            "Autoshow.ExecuteSqlCommand"
+          ],
+          [
+            "free-cars",
+            "车辆免费",
+            "toggle",
+            "车展购买设置",
+            "Autoshow.ExecuteSqlCommand"
+          ],
+          [
+            "free-performance",
+            "性能升级免费",
+            "toggle",
+            "性能零件升级",
+            "Garage.ExecuteSqlCommand"
+          ],
+          [
+            "free-visual",
+            "视觉升级免费",
+            "toggle",
+            "外观零件升级",
+            "Garage.ExecuteSqlCommand"
+          ]
+        ]
+      },
+      {
+        "name": "车库整理",
+        "items": [
+          [
+            "clear-tags",
+            "清除车辆新标签",
+            "action",
+            "批量整理车辆标记",
+            "Garage.ExecuteSqlCommand"
+          ],
+          [
+            "fix-thumbnails",
+            "修复空白缩略图",
+            "action",
+            "重建车库车辆缩略图",
+            "Garage.ExecuteSqlCommand"
+          ],
+          [
+            "delete-cars",
+            "清理车库车辆",
+            "delete",
+            "按指定范围整理车辆",
+            "Garage.ExecuteSqlCommand",
+            {
+              "options": [
+                "重复车辆",
+                "非收藏车辆",
+                "仅未调校车辆",
+                "无涂装车辆",
+                "全部车辆"
+              ]
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "drive",
+    "name": "驾驶物理",
+    "en": "DRIVING",
+    "intro": "将速度、动力和移动辅助放在驾驶工作区。",
+    "source": "Handling.xaml / Handling.xaml.cs",
+    "sections": [
+      {
+        "name": "动力与姿态",
+        "items": [
+          [
+            "velocity",
+            "速度控制",
+            "speed",
+            "前进的同时长按设置好的快捷键。车辆最快速度为上限数值+原本车辆极速",
+            "VelocitySwitch_OnToggled",
+            {
+              "value": 3,
+              "unit": "强度",
+              "hotkey": "Q",
+              "extra": "速度上限",
+              "extraValue": 300
+            }
+          ],
+          [
+            "acceleration",
+            "加速度",
+            "range",
+            "与左侧速度功能只能开一个",
+            "ModifierToggleSwitch_OnToggled",
+            {
+              "value": 100,
+              "min": 0,
+              "max": 1000,
+              "unit": "%"
+            }
+          ],
+          [
+            "gravity",
+            "重力",
+            "range",
+            "调整车辆重力系数",
+            "GravToggleSwitch_OnToggled",
+            {
+              "value": 100,
+              "min": 0,
+              "max": 1000,
+              "unit": "%"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "移动辅助",
+        "items": [
+          [
+            "jump",
+            "跳跃",
+            "range",
+            "跳跃强度，可在本功能卡片中设置快捷键",
+            "JumpSwitch_OnToggled",
+            {
+              "value": 1,
+              "min": 0,
+              "max": 10,
+              "unit": "强度",
+              "hotkey": "未设置"
+            }
+          ],
+          [
+            "brake",
+            "超级刹车",
+            "range",
+            "长按快捷键进行超级刹车",
+            "StopSwitch_OnToggled",
+            {
+              "value": 2,
+              "min": 0,
+              "max": 10,
+              "unit": "强度",
+              "hotkey": "未设置"
+            }
+          ],
+          [
+            "water",
+            "无水阻力",
+            "toggle",
+            "车辆过水不减速",
+            "NoWaterDragSwitch_OnToggled"
+          ],
+          [
+            "vehicle-noclip",
+            "车辆穿墙",
+            "toggle",
+            "过滤本车侧向障碍接触，保留地面与斜坡支撑（测试）",
+            "Handling.NoClipSwitch_OnToggled"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "progress",
+    "name": "资源进度",
+    "en": "PROGRESSION",
+    "intro": "添加后没有生效，去变动一下数值触发一下，例如添加抽奖之后，去抽一次奖",
+    "source": "Unlocks.xaml / Wheelspins.xaml / Misc.xaml",
+    "sections": [
+      {
+        "name": "货币与点数",
+        "items": [
+          [
+            "instant-add",
+            "即时添加",
+            "add",
+            "选择资源后输入本次添加数量",
+            "Unlocks.InstantAddCommand",
+            {
+              "options": [
+                "CR",
+                "经验值"
+              ],
+              "value": 50000
+            }
+          ],
+          [
+            "skill-points",
+            "技能点",
+            "number",
+            "持续修改目标数值",
+            "Unlocks.ToggleSwitch_OnToggled",
+            {
+              "value": 0
+            }
+          ],
+          [
+            "accolades",
+            "荣誉",
+            "number",
+            "持续修改目标数值",
+            "Unlocks.ToggleSwitch_OnToggled",
+            {
+              "value": 0
+            }
+          ],
+          [
+            "kudos",
+            "荣誉值",
+            "number",
+            "持续修改目标数值",
+            "Unlocks.ToggleSwitch_OnToggled",
+            {
+              "value": 0
+            }
+          ],
+          [
+            "series",
+            "系列点数",
+            "number",
+            "持续修改目标数值",
+            "Unlocks.ToggleSwitch_OnToggled",
+            {
+              "value": 0
+            }
+          ],
+          [
+            "season",
+            "季节点数",
+            "number",
+            "持续修改目标数值",
+            "Unlocks.ToggleSwitch_OnToggled",
+            {
+              "value": 0
+            }
+          ]
+        ]
+      },
+      {
+        "name": "抽奖",
+        "items": [
+          [
+            "wheelspin",
+            "添加普通抽奖",
+            "add",
+            "输入本次增加的次数",
+            "WheelspinsCommand",
+            {
+              "value": 1
+            }
+          ],
+          [
+            "super-wheelspin",
+            "添加超级抽奖",
+            "add",
+            "输入本次增加的次数",
+            "SuperWheelspinsCommand",
+            {
+              "value": 1
+            }
+          ],
+          [
+            "spin-sell",
+            "抽奖车辆售价倍率",
+            "number",
+            "调整抽奖车辆出售系数",
+            "SellHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "spin-credit",
+            "抽奖点数倍率",
+            "number",
+            "调整抽奖奖励系数",
+            "PrizeHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "emote",
+            "强制抽奖表情",
+            "number",
+            "按表情 ID 指定抽奖内容",
+            "EmoteSwitch_OnToggled",
+            {
+              "value": 0,
+              "badge": "原有不稳定功能"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "技能与玩家",
+        "items": [
+          [
+            "skill-wide",
+            "技能树广泛编辑",
+            "number",
+            "技能树参数设置",
+            "Misc.MainToggleSwitch_OnToggled",
+            {
+              "value": 10000
+            }
+          ],
+          [
+            "skill-cost",
+            "技能树 Perks 成本",
+            "number",
+            "技能树花费参数",
+            "Misc.MainToggleSwitch_OnToggled",
+            {
+              "value": 0
+            }
+          ],
+          [
+            "clothing",
+            "免费服装",
+            "toggle",
+            "角色服装获取设置",
+            "FreeClothingSwitch_OnToggled"
+          ],
+          [
+            "name",
+            "名称伪装",
+            "text",
+            "玩家显示名称，最多 16 字符",
+            "NameSpooferSwitch_OnToggled",
+            {
+              "value": "",
+              "placeholder": "输入显示名称"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "race",
+    "name": "赛事挑战",
+    "en": "EVENTS",
+    "intro": "计时、对手和挑战分数按比赛场景归类。",
+    "source": "TimerFreezes.xaml / Multipliers.xaml / Environment.xaml / Misc.xaml",
+    "sections": [
+      {
+        "name": "计时与对手",
+        "items": [
+          [
+            "race-freeze",
+            "冻结比赛计时",
+            "toggle",
+            "比赛计时器冻结",
+            "TimerFreezes.ToggleSwitch_Toggled",
+            {
+              "hotkey": "F1"
+            }
+          ],
+          [
+            "trail-freeze",
+            "冻结开拓者计时",
+            "toggle",
+            "开拓者计时器冻结",
+            "TimerFreezes.ToggleSwitch_Toggled_1",
+            {
+              "hotkey": "F2"
+            }
+          ],
+          [
+            "mission-freeze",
+            "冻结任务计时",
+            "toggle",
+            "任务计时器冻结",
+            "TimerFreezes.ToggleSwitch_Toggled_2",
+            {
+              "hotkey": "F3"
+            }
+          ],
+          [
+            "freeze-ai",
+            "冻结 AI",
+            "toggle",
+            "比赛中的 AI 车辆控制",
+            "FreezeAiSwitch_OnToggled"
+          ]
+        ]
+      },
+      {
+        "name": "分数与倍率",
+        "items": [
+          [
+            "drift",
+            "漂移区域点数倍率",
+            "number",
+            "漂移挑战分数系数",
+            "DriftHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "zone",
+            "速度区域速度倍率",
+            "number",
+            "速度区域挑战系数",
+            "SpeedHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "danger",
+            "危险标志距离倍率",
+            "number",
+            "危险标志距离系数",
+            "SignHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "trap",
+            "测速陷阱速度倍率",
+            "number",
+            "测速陷阱挑战系数",
+            "TrapHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "skill-score",
+            "技能分数倍率",
+            "number",
+            "技能连击计分系数",
+            "SkillHackToggle_Toggled",
+            {
+              "value": 1,
+              "unit": "×"
+            }
+          ],
+          [
+            "unbreakable",
+            "保护技能连击",
+            "toggle",
+            "原“不可破坏技能分数”",
+            "UnbreakableSkillScoreSwitch_OnToggled"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "visual",
+    "name": "外观摄影",
+    "en": "STUDIO",
+    "intro": "外观、驾驶相机和拍照模式各自独立。",
+    "source": "Customization.xaml / Camera.xaml / PhotoMode.xaml",
+    "sections": [
+      {
+        "name": "车辆外观",
+        "items": [
+          [
+            "paint",
+            "发光车漆",
+            "range",
+            "保留原有车漆强度控制",
+            "PaintSwitchOnToggled",
+            {
+              "value": 0,
+              "min": 0,
+              "max": 100,
+              "unit": "强度"
+            }
+          ],
+          [
+            "backfire",
+            "回火时间",
+            "pair",
+            "设置最小与最大回火时间",
+            "BackfireSwitch_OnToggled",
+            {
+              "value": 2500,
+              "extraValue": 5000
+            }
+          ],
+          [
+            "headlight",
+            "头灯颜色",
+            "color",
+            "原功能标注：夜间有效",
+            "HeadlightSwitch_OnToggled",
+            {
+              "value": "#6dcbf2"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "驾驶相机",
+        "items": [
+          [
+            "fov",
+            "视野锁定",
+            "range",
+            "驾驶相机 FOV",
+            "FovLockSwitch_OnToggled",
+            {
+              "value": 60,
+              "min": 0,
+              "max": 180,
+              "unit": "°"
+            }
+          ],
+          [
+            "offset",
+            "相机偏移",
+            "pair",
+            "左右与上下偏移",
+            "OffsetSwitch_OnToggled",
+            {
+              "value": 0,
+              "extraValue": 0,
+              "labels": [
+                "左右",
+                "上下"
+              ]
+            }
+          ],
+          [
+            "limiters",
+            "视野限制器",
+            "scan",
+            "追逐、远距离追逐、驾驶员、引擎盖、保险杠",
+            "LimitersScanButton_OnClick",
+            {
+              "options": [
+                "追逐",
+                "远距离追逐",
+                "驾驶员",
+                "引擎盖",
+                "保险杠"
+              ],
+              "needsScan": true
+            }
+          ]
+        ]
+      },
+      {
+        "name": "拍照参数",
+        "items": [
+          [
+            "samples",
+            "采样",
+            "number",
+            "拍照参数扫描后显示",
+            "ModifiersScanButton_OnClick",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ],
+          [
+            "aperture",
+            "光圈缩放",
+            "number",
+            "拍照参数扫描后显示",
+            "ValueBox_OnValueChanged",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ],
+          [
+            "focus",
+            "车辆对焦",
+            "number",
+            "拍照参数扫描后显示",
+            "ValueBox_OnValueChanged",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ],
+          [
+            "time-slice",
+            "时间切片",
+            "number",
+            "拍照参数扫描后显示",
+            "ValueBox_OnValueChanged",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ],
+          [
+            "sample-multi",
+            "采样倍率",
+            "number",
+            "拍照参数扫描后显示",
+            "ValueBox_OnValueChanged",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ],
+          [
+            "move-speed",
+            "移动速度",
+            "number",
+            "拍照相机移动速度",
+            "ValueBox_OnValueChanged",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ],
+          [
+            "turn-speed",
+            "转向速度",
+            "number",
+            "拍照相机转向速度",
+            "ValueBox_OnValueChanged",
+            {
+              "value": 1,
+              "needsScan": true
+            }
+          ]
+        ]
+      },
+      {
+        "name": "拍照辅助",
+        "items": [
+          [
+            "photo-noclip",
+            "拍照穿墙",
+            "toggle",
+            "与车辆穿墙分开显示",
+            "PhotoMode.NoClipSwitch_OnToggled"
+          ],
+          [
+            "photo-height",
+            "无高度限制",
+            "toggle",
+            "拍照模式高度设置",
+            "NoHeightLimitsSwitch_OnToggled"
+          ],
+          [
+            "photo-zoom",
+            "增加缩放",
+            "toggle",
+            "拍照模式缩放范围",
+            "IncreasedZoomSwitch_OnToggled"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "world",
+    "name": "世界探索",
+    "en": "WORLD",
+    "intro": "环境、位置和创作空间集中管理。",
+    "source": "Environment.xaml / Misc.xaml",
+    "sections": [
+      {
+        "name": "环境",
+        "items": [
+          ["weather", "天气修改", "weather", "每次仅启用一种天气；统一强度控制所选天气，关闭开关恢复自然天气。", "Weather.HoldWeather"],
+          [
+            "sun",
+            "太阳颜色与强度",
+            "color",
+            "太阳 RGB 与光照强度",
+            "RgbSwitch_OnToggled",
+            {
+              "value": "#ffd18d",
+              "extra": "强度",
+              "extraValue": 1
+            }
+          ],
+          [
+            "time",
+            "手动时间",
+            "time",
+            "24 小时制，00:00–23:59；读取当前时间后调整时、分",
+            "TimeSwitch_OnToggled",
+            {
+              "value": 12,
+              "unit": "时"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "探索与创作",
+        "items": [
+          [
+            "waypoint",
+            "瞬移",
+            "toggle",
+            "先设置导航点，按一次 F10 瞬移一次。",
+            "TpSwitch_OnToggled",
+            {
+              "hotkey": "F10"
+            }
+          ],
+          [
+            "drone",
+            "无人机最大高度倍率",
+            "number",
+            "无人机探索高度设置",
+            "Misc.MainToggleSwitch_OnToggled",
+            {
+              "value": 5,
+              "unit": "×"
+            }
+          ],
+          [
+            "build-cap",
+            "移除建造上限",
+            "toggle",
+            "创作模式建造数量设置",
+            "RemoveBuildCapSwitch_OnToggled"
+          ]
+        ]
+      }
+    ]
+  }
+]

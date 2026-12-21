@@ -1,0 +1,22 @@
+# 构建产物
+bin/
+obj/
+publish_out/
+
+# 编译出的可执行文件与发布压缩包（不入库）
+*.exe
+*.zip
+*.pdb
+
+# 本地备份 / 归档
+旧版备份_*/
+_build_outputs/
+*.bak
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# 本地快捷方式
+*.lnk
