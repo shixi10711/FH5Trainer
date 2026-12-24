@@ -1,6 +1,6 @@
 # 地平线5修改器（FH5 修改器）
 
-《极限竞速：地平线5》单机辅助工具，Windows 桌面程序（C# / WPF / .NET 8 / x64），当前版本 **v0.1.4**。
+《极限竞速：地平线5》单机辅助工具，Windows 桌面程序（C# / WPF / .NET 8 / x64），当前版本 **v0.1.5**。
 
 > **声明**
 > - 仅供个人单机娱乐及学习 WPF 开发使用，请勿用于商业用途。
@@ -32,6 +32,14 @@
 
 在仓库的 **Releases** 页面下载最新版本：每个版本只提供**一个 `.zip`**，不单独提供 `.exe`。解压后运行其中的 `地平线5修改器.exe`。源码仓库本身不存放编译好的可执行文件。
 
+## Windows 安全中心提示
+
+从 GitHub 下载并运行 `地平线5修改器.exe` 时，Windows 安全中心 / SmartScreen 可能弹出“Windows 已保护你的电脑”之类的蓝色警告。
+
+- 本仓库提供的文件**不含病毒、木马或任何恶意代码**，发布包由本仓库源码直接编译生成，可对照下方「从源码构建」自行核验。
+- 出现警告的原因是：可执行文件未购买商业代码签名证书，且修改器需要读写游戏进程内存，容易触发 SmartScreen 的声誉误报。
+- 如仍有疑虑，可先用 Windows Defender 或第三方杀毒软件扫描，也可将文件上传到 VirusTotal 查验；确认来源为本仓库后，在警告页点击「更多信息」→「仍要运行」即可正常使用。
+
 ## 从源码构建
 
 ```bat
@@ -58,7 +66,7 @@ dotnet publish -c Release -r win-x64 --self-contained false ^
 ## 目录结构
 
 ```
-FH5修改器_v0.1.4/
+FH5修改器_v0.1.5/
 ├─ src_decompiled/                    主程序源码（net8.0-windows，x64，WPF）
 │  ├─ MA_FH5Trainer.csproj            工程文件
 │  ├─ MA_FH5Trainer.g.resources       打包的 WPF 资源（BAML 界面、图标、图片）
@@ -74,9 +82,4 @@ FH5修改器_v0.1.4/
 │  └─ BamlPack/                       资源包重打包小工具
 ├─ .gitignore
 └─ README.md
-```
 
-## 版本号约定
-
-- 版本号格式 `0.x.y`：小更新递增末位（如 `v0.1.4`），较大更新递增中位并末位归零（如 `v0.2.0`）。
-- 每次发版同步更新：文件夹名、`Properties/AssemblyInfo.cs` 的程序集版本、各 `InitializeComponent` 的 pack URI 版本、`.baml` 头部的程序集版本（并重打 `MA_FH5Trainer.g.resources`），以及界面显示的版本号。
