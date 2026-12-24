@@ -171,7 +171,7 @@ public class Wheelspins : Page, IComponentConnector
 		if (!_contentLoaded)
 		{
 			_contentLoaded = true;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.5.0;component/views/subpages/selfvehicle/wheelspins.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.6.0;component/views/subpages/selfvehicle/wheelspins.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}
