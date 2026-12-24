@@ -249,7 +249,7 @@ public class Multipliers : Page, IComponentConnector
 		if (!_contentLoaded)
 		{
 			_contentLoaded = true;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.2.0;component/views/subpages/selfvehicle/multipliers.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.3.0;component/views/subpages/selfvehicle/multipliers.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}

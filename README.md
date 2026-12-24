@@ -1,6 +1,6 @@
 # 地平线5修改器（FH5 修改器）
 
-《极限竞速：地平线5》单机辅助工具，Windows 桌面程序（C# / WPF / .NET 8 / x64），当前版本 **v0.1.2**。
+《极限竞速：地平线5》单机辅助工具，Windows 桌面程序（C# / WPF / .NET 8 / x64），当前版本 **v0.1.3**。
 
 > **声明**
 > - 仅供个人单机娱乐及学习 WPF 开发使用，请勿用于商业用途。
@@ -58,7 +58,7 @@ dotnet publish -c Release -r win-x64 --self-contained false ^
 ## 目录结构
 
 ```
-FH5修改器_v0.1.2/
+FH5修改器_v0.1.3/
 ├─ src_decompiled/                    主程序源码（net8.0-windows，x64，WPF）
 │  ├─ MA_FH5Trainer.csproj            工程文件
 │  ├─ MA_FH5Trainer.g.resources       打包的 WPF 资源（BAML 界面、图标、图片）
@@ -78,5 +78,5 @@ FH5修改器_v0.1.2/
 
 ## 版本号约定
 
-- 版本号格式 `0.x.y`：小更新递增末位（如 `v0.1.2`），较大更新递增中位并末位归零（如 `v0.2.0`）。
+- 版本号格式 `0.x.y`：小更新递增末位（如 `v0.1.3`），较大更新递增中位并末位归零（如 `v0.2.0`）。
 - 每次发版同步更新：文件夹名、`Properties/AssemblyInfo.cs` 的程序集版本、各 `InitializeComponent` 的 pack URI 版本、`.baml` 头部的程序集版本（并重打 `MA_FH5Trainer.g.resources`），以及界面显示的版本号。

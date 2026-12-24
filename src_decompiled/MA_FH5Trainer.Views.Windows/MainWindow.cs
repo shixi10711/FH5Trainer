@@ -699,6 +699,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		List<DependencyObject> children = LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().ToList();
 		foreach (DependencyObject child in children)
 		{
+			ApplyBrandingImage(child);
 			if (child is TextBlock textBlock && !ApplyBrandingText(textBlock))
 			{
 				continue;
@@ -713,6 +714,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		for (int i = 0; i < childrenCount; i++)
 		{
 			DependencyObject child = VisualTreeHelper.GetChild(root, i);
+			ApplyBrandingImage(child);
 			if (child is TextBlock textBlock && !ApplyBrandingText(textBlock))
 			{
 				continue;
@@ -721,14 +723,33 @@ public class MainWindow : MetroWindow, IComponentConnector
 		}
 	}
 
+	private static void ApplyBrandingImage(DependencyObject child)
+	{
+		if (child is not Image image || image.Source == null)
+		{
+			return;
+		}
+		string source = image.Source is BitmapImage bitmapImage && bitmapImage.UriSource != null
+			? bitmapImage.UriSource.ToString()
+			: image.Source.ToString();
+		if (source.IndexOf("icon256.png", StringComparison.OrdinalIgnoreCase) < 0)
+		{
+			return;
+		}
+		// 仅删除侧栏 "FH5" 行左侧的 39x45 图标，保留标题栏的 24x28 程序图标
+		if (image.Width != 39.0 || image.Height != 45.0)
+		{
+			return;
+		}
+		if (image.Parent is Panel panel)
+		{
+			panel.Children.Remove(image);
+		}
+	}
+
 	private static bool ApplyBrandingText(TextBlock textBlock)
 	{
 		string text = textBlock.Text;
-		if (text == "FH5")
-		{
-			textBlock.Text = "FH5修改器";
-			return true;
-		}
 		if (text == "地平线5 袜子修改器" || (text.StartsWith("地平线5 ", StringComparison.Ordinal) && text.EndsWith("修改器", StringComparison.Ordinal)))
 		{
 			textBlock.Text = BrandTitle;
@@ -1414,7 +1435,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		if (!_contentLoaded)
 		{
 			_contentLoaded = true;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.2.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.3.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}
