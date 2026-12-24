@@ -201,7 +201,7 @@ public class App : Application
 			_contentLoaded = true;
 			base.Startup += App_OnStartup;
 			base.Exit += App_OnExit;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.3.0;component/app.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.4.0;component/app.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}

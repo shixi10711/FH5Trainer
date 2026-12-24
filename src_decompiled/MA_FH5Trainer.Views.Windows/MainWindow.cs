@@ -736,14 +736,14 @@ public class MainWindow : MetroWindow, IComponentConnector
 		{
 			return;
 		}
-		// 仅删除侧栏 "FH5" 行左侧的 39x45 图标，保留标题栏的 24x28 程序图标
+		// 隐藏侧栏整个头部行（39x45 图标 + "FH5" 字样），保留标题栏的 24x28 程序图标
 		if (image.Width != 39.0 || image.Height != 45.0)
 		{
 			return;
 		}
-		if (image.Parent is Panel panel)
+		if (image.Parent is FrameworkElement header)
 		{
-			panel.Children.Remove(image);
+			header.Visibility = Visibility.Collapsed;
 		}
 	}
 
@@ -1435,7 +1435,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		if (!_contentLoaded)
 		{
 			_contentLoaded = true;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.3.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.4.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}
