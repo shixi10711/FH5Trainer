@@ -724,6 +724,11 @@ public class MainWindow : MetroWindow, IComponentConnector
 	private static bool ApplyBrandingText(TextBlock textBlock)
 	{
 		string text = textBlock.Text;
+		if (text == "FH5")
+		{
+			textBlock.Text = "FH5修改器";
+			return true;
+		}
 		if (text == "地平线5 袜子修改器" || (text.StartsWith("地平线5 ", StringComparison.Ordinal) && text.EndsWith("修改器", StringComparison.Ordinal)))
 		{
 			textBlock.Text = BrandTitle;
@@ -1409,7 +1414,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		if (!_contentLoaded)
 		{
 			_contentLoaded = true;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.1.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.2.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}
