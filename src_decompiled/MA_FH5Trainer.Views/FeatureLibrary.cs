@@ -934,13 +934,6 @@ internal sealed class FeatureLibrary : IDisposable
 		{
 			Margin = new Thickness(0.0, 6.0, 0.0, 0.0)
 		};
-		ComboBox gamepadMode = new ComboBox
-		{
-			Width = 100.0,
-			ItemsSource = new string[3] { "按下触发", "双击触发", "长按触发" },
-			SelectedIndex = (int)GamepadHotkeys.ModeOf(key2.GamepadCombo),
-			Margin = new Thickness(0.0, 0.0, 8.0, 0.0)
-		};
 		Button gamepadBind = new Button
 		{
 			Content = "绑定手柄按键",
@@ -954,25 +947,6 @@ internal sealed class FeatureLibrary : IDisposable
 		};
 		TextBlock gamepadState = Label("手柄：" + GamepadHotkeys.Display(key2.GamepadCombo), 11.0, muted: true);
 		gamepadState.Margin = new Thickness(10.0, 0.0, 0.0, 0.0);
-		gamepadMode.SelectionChanged += delegate
-		{
-			if (key2.GamepadCombo.Length != 0)
-			{
-				GamepadTriggerMode mode = (GamepadTriggerMode)Math.Clamp(gamepadMode.SelectedIndex, 0, 2);
-				string combined = GamepadHotkeys.WithMode(key2.GamepadCombo, mode);
-				if (combined.Length != 0 && combined != key2.GamepadCombo)
-				{
-					if (GamepadHotkeys.IsComboInUse(combined, key2))
-					{
-						gamepadState.Text = "手柄：该组合的同触发方式已被其他功能使用（" + GamepadHotkeys.Display(combined) + "）";
-						return;
-					}
-					key2.GamepadCombo = combined;
-					key2.Save();
-					gamepadState.Text = "手柄：" + GamepadHotkeys.Display(combined) + "（已保存）";
-				}
-			}
-		};
 		gamepadBind.Click += delegate
 		{
 			if (GamepadHotkeys.IsCapturing)
@@ -990,16 +964,20 @@ internal sealed class FeatureLibrary : IDisposable
 					gamepadState.Text = "手柄：" + GamepadHotkeys.Display(key2.GamepadCombo) + "（未检测到按键或手柄未连接）";
 					return;
 				}
-				GamepadTriggerMode mode = (GamepadTriggerMode)Math.Clamp(gamepadMode.SelectedIndex, 0, 2);
-				string combined = GamepadHotkeys.WithMode(combo, mode);
-				if (GamepadHotkeys.IsComboInUse(combined, key2))
+				string normalized = GamepadHotkeys.Normalize(combo);
+				if (normalized.Length == 0)
 				{
-					gamepadState.Text = "手柄：该组合已被其他功能使用（" + GamepadHotkeys.Display(combined) + "）";
+					gamepadState.Text = "手柄：无效的组合键";
 					return;
 				}
-				key2.GamepadCombo = combined;
+				if (GamepadHotkeys.IsComboInUse(normalized, key2))
+				{
+					gamepadState.Text = "手柄：该组合已被其他功能使用（" + GamepadHotkeys.Display(normalized) + "）";
+					return;
+				}
+				key2.GamepadCombo = normalized;
 				key2.Save();
-				gamepadState.Text = "手柄：" + GamepadHotkeys.Display(combined) + "（已保存）";
+				gamepadState.Text = "手柄：" + GamepadHotkeys.Display(normalized) + "（已保存）";
 			});
 		};
 		gamepadClear.Click += delegate
@@ -1008,7 +986,6 @@ internal sealed class FeatureLibrary : IDisposable
 			key2.Save();
 			gamepadState.Text = "手柄：未设置";
 		};
-		wrapPanel2.Children.Add(gamepadMode);
 		wrapPanel2.Children.Add(gamepadBind);
 		wrapPanel2.Children.Add(gamepadClear);
 		wrapPanel2.Children.Add(gamepadState);

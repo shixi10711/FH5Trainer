@@ -10,20 +10,11 @@ using MA_FH5Trainer.Views.Windows;
 
 namespace MA_FH5Trainer.Resources.Keybinds;
 
-/// <summary>手柄组合键的触发方式：同一组合可按三种方式各绑一个功能。</summary>
-public enum GamepadTriggerMode
-{
-	Press = 0,
-	Double = 1,
-	Hold = 2
-}
-
 /// <summary>
 /// 手柄快捷键（XInput）：把 Xbox 手柄按键/组合键绑定到 GlobalHotkey（与键盘快捷键并存）。
 /// 精英手柄背键（P1-P4）不可直接经 XInput 读取，需先在 Xbox 配件 App 里映射成普通按键（如 LB、LS 等），
 /// 本模块识别的是映射后的标准 XInput 按键。
-/// 组合键可带触发方式后缀：无后缀=按下触发，@double=双击触发，@hold=长按触发（同一基础组合三种方式可各绑一个功能）。
-/// 触发语义与键盘一致：RepeatWhileHeld 的热键按住期间按 Interval 重复；松开调用 ReleaseCallback。
+/// 组合键用 + 连接（如 LB+A）。按下即触发；RepeatWhileHeld 的热键按住期间按 Interval 重复；松开调用 ReleaseCallback。
 /// 仅当游戏窗口在前台时生效。全部在 UI 线程（DispatcherTimer）上判定与回调。
 /// </summary>
 public static class GamepadHotkeys
@@ -58,25 +49,9 @@ public static class GamepadHotkeys
 	{
 		public uint Mask;
 
-		public GlobalHotkey? Tap;
-
-		public GlobalHotkey? Double;
-
-		public GlobalHotkey? Hold;
+		public GlobalHotkey? Hotkey;
 
 		public bool Down;
-
-		public bool HoldActive;
-
-		public bool DoubleActive;
-
-		public bool TapImmediate;
-
-		public bool PendingTap;
-
-		public double PendingUntil;
-
-		public double DownAt;
 
 		public GlobalHotkey? Active;
 
@@ -93,10 +68,6 @@ public static class GamepadHotkeys
 	private const double CaptureTimeoutMs = 9000.0;
 
 	private const double CaptureAbsentTimeoutMs = 1500.0;
-
-	private const double DoubleWindowMs = 420.0;
-
-	private const double HoldMs = 500.0;
 
 	private const int VkEscape = 27;
 
@@ -179,109 +150,51 @@ public static class GamepadHotkeys
 
 	public static bool IsCapturing => s_capturing;
 
-	/// <summary>规范化组合键字符串（如 " a + lb " → "LB+A"，"a+lb@hold" → "LB+A@hold"）；空串/非法返回 ""。</summary>
+	/// <summary>规范化组合键字符串（如 " a + lb " → "LB+A"）；空串/非法返回 ""。</summary>
 	public static string Normalize(string? combo)
 	{
-		if (!TryParseBinding(combo, out uint mask, out GamepadTriggerMode mode))
+		if (!TryParseBinding(combo, out uint mask))
 		{
 			return "";
 		}
-		return FormatBinding(mask, mode);
+		return FormatMask(mask);
 	}
 
 	public static string Display(string? combo)
 	{
-		if (!TryParseBinding(combo, out uint mask, out GamepadTriggerMode mode))
+		if (!TryParseBinding(combo, out uint mask))
 		{
 			return "未设置";
 		}
-		string text = FormatMask(mask);
-		if (mode == GamepadTriggerMode.Double)
-		{
-			return text + "·双击";
-		}
-		if (mode == GamepadTriggerMode.Hold)
-		{
-			return text + "·长按";
-		}
-		return text;
+		return FormatMask(mask);
 	}
 
-	public static GamepadTriggerMode ModeOf(string? combo)
-	{
-		TryParseBinding(combo, out uint _, out GamepadTriggerMode mode);
-		return mode;
-	}
-
-	public static string WithMode(string? baseCombo, GamepadTriggerMode mode)
-	{
-		if (!TryParseBinding(baseCombo, out uint mask, out GamepadTriggerMode _))
-		{
-			return "";
-		}
-		return FormatBinding(mask, mode);
-	}
-
-	private static bool TryParseBinding(string? combo, out uint mask, out GamepadTriggerMode mode)
+	private static bool TryParseBinding(string? combo, out uint mask)
 	{
 		mask = 0u;
-		mode = GamepadTriggerMode.Press;
 		if (string.IsNullOrWhiteSpace(combo))
 		{
 			return false;
 		}
-		string text = combo.Trim();
-		int num = text.LastIndexOf('@');
-		if (num >= 0)
+		uint num = 0u;
+		foreach (string part in combo.Split('+'))
 		{
-			string text2 = text.Substring(num + 1).Trim();
-			text = text.Substring(0, num);
-			if (text2.Equals("double", StringComparison.OrdinalIgnoreCase))
+			string text = part.Trim();
+			if (text.Length != 0)
 			{
-				mode = GamepadTriggerMode.Double;
-			}
-			else if (text2.Equals("hold", StringComparison.OrdinalIgnoreCase))
-			{
-				mode = GamepadTriggerMode.Hold;
-			}
-			else if (!text2.Equals("press", StringComparison.OrdinalIgnoreCase) && !text2.Equals("tap", StringComparison.OrdinalIgnoreCase))
-			{
-				return false;
-			}
-		}
-		uint num2 = 0u;
-		foreach (string part in text.Split('+'))
-		{
-			string text3 = part.Trim();
-			if (text3.Length != 0)
-			{
-				if (!NameToBit.TryGetValue(text3, out uint value))
+				if (!NameToBit.TryGetValue(text, out uint value))
 				{
 					return false;
 				}
-				num2 |= value;
+				num |= value;
 			}
 		}
-		if (num2 == 0u)
+		if (num == 0u)
 		{
 			return false;
 		}
-		mask = num2;
+		mask = num;
 		return true;
-	}
-
-	private static string FormatBinding(uint mask, GamepadTriggerMode mode)
-	{
-		string text = FormatMask(mask);
-		if (mode == GamepadTriggerMode.Double)
-		{
-			return text + "@double";
-		}
-		if (mode == GamepadTriggerMode.Hold)
-		{
-			return text + "@hold";
-		}
-		return text;
 	}
 
 	private static string FormatMask(uint mask)
@@ -568,16 +481,14 @@ public static class GamepadHotkeys
 		IReadOnlyList<GlobalHotkey> registered = HotkeysManager.Registered;
 		foreach (ComboState value in Combos.Values)
 		{
-			value.Tap = null;
-			value.Double = null;
-			value.Hold = null;
+			value.Hotkey = null;
 		}
 		HashSet<uint> hashSet = null;
 		for (int i = 0; i < registered.Count; i++)
 		{
 			GlobalHotkey hotkey = registered[i];
 			string gamepadCombo = hotkey.GamepadCombo;
-			if (string.IsNullOrEmpty(gamepadCombo) || !TryParseBinding(gamepadCombo, out uint mask2, out GamepadTriggerMode mode))
+			if (string.IsNullOrEmpty(gamepadCombo) || !TryParseBinding(gamepadCombo, out uint mask2))
 			{
 				continue;
 			}
@@ -589,18 +500,7 @@ public static class GamepadHotkeys
 				};
 				Combos[mask2] = value2;
 			}
-			if (mode == GamepadTriggerMode.Double)
-			{
-				value2.Double = hotkey;
-			}
-			else if (mode == GamepadTriggerMode.Hold)
-			{
-				value2.Hold = hotkey;
-			}
-			else
-			{
-				value2.Tap = hotkey;
-			}
+			value2.Hotkey = hotkey;
 			(hashSet ?? (hashSet = new HashSet<uint>())).Add(mask2);
 		}
 		if (Combos.Count != 0)
@@ -610,7 +510,7 @@ public static class GamepadHotkeys
 				ComboState value3 = item.Value;
 				bool flag = hashSet == null || !hashSet.Contains(item.Key);
 				GlobalHotkey active = value3.Active;
-				bool flag2 = active != null && active != value3.Tap && active != value3.Double && active != value3.Hold;
+				bool flag2 = active != null && active != value3.Hotkey;
 				if (flag || flag2)
 				{
 					ReleaseState(value3);
@@ -629,70 +529,26 @@ public static class GamepadHotkeys
 
 	private static void RunCombo(ComboState st, double now, bool foreground, uint currentMask)
 	{
-		if (st.PendingTap && now > st.PendingUntil)
-		{
-			st.PendingTap = false;
-			if (st.Tap != null)
-			{
-				Fire(st, st.Tap, now);
-				ReleaseState(st);
-			}
-		}
 		bool flag = foreground && (currentMask & st.Mask) == st.Mask;
 		if (flag)
 		{
 			if (!st.Down)
 			{
 				st.Down = true;
-				st.DownAt = now;
-				st.HoldActive = false;
-				st.DoubleActive = false;
-				st.TapImmediate = false;
-				if (st.PendingTap)
+				if (st.Hotkey != null)
 				{
-					bool flag2 = st.Double != null && now <= st.PendingUntil;
-					if (st.Tap != null && !flag2)
-					{
-						Fire(st, st.Tap, now);
-						ReleaseState(st);
-					}
-					st.PendingTap = false;
-					if (flag2)
-					{
-						st.DoubleActive = true;
-						Fire(st, st.Double, now);
-						return;
-					}
-				}
-				if (st.Tap != null && st.Double == null && st.Hold == null)
-				{
-					st.TapImmediate = true;
-					Fire(st, st.Tap, now);
+					Fire(st, st.Hotkey, now);
 				}
 			}
-			else
+			else if (st.Active != null && st.Active.RepeatWhileHeld && st.Active.CanExecute && (long)now >= st.NextRepeatMs)
 			{
-				if (st.Hold != null && !st.HoldActive && !st.DoubleActive && !st.TapImmediate && now - st.DownAt >= HoldMs)
-				{
-					st.HoldActive = true;
-					Fire(st, st.Hold, now);
-				}
-				if (st.Active != null && st.Active.RepeatWhileHeld && st.Active.CanExecute && (long)now >= st.NextRepeatMs)
-				{
-					st.Active.InvokeForPress(repeated: true);
-					st.NextRepeatMs = (long)now + Math.Max(1, st.Active.Interval);
-				}
+				st.Active.InvokeForPress(repeated: true);
+				st.NextRepeatMs = (long)now + Math.Max(1, st.Active.Interval);
 			}
 		}
 		else if (st.Down)
 		{
 			st.Down = false;
-			bool flag3 = st.HoldActive || st.DoubleActive;
-			if (!flag3 && (st.Double != null || (st.Tap != null && st.Hold != null)))
-			{
-				st.PendingTap = true;
-				st.PendingUntil = now + DoubleWindowMs;
-			}
 			ReleaseState(st);
 		}
 	}
