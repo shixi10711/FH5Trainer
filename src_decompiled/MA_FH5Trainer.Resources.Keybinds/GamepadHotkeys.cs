@@ -11,10 +11,10 @@ using MA_FH5Trainer.Views.Windows;
 namespace MA_FH5Trainer.Resources.Keybinds;
 
 /// <summary>
-/// 手柄快捷键（XInput）：把 Xbox 手柄按键/组合键绑定到 GlobalHotkey（与键盘快捷键并存）。
+/// 手柄快捷键（XInput）：把 Xbox 手柄单个按键绑定到 GlobalHotkey（与键盘快捷键并存）。
 /// 精英手柄背键（P1-P4）不可直接经 XInput 读取，需先在 Xbox 配件 App 里映射成普通按键（如 LB、LS 等），
 /// 本模块识别的是映射后的标准 XInput 按键。
-/// 组合键用 + 连接（如 LB+A）。按下即触发；RepeatWhileHeld 的热键按住期间按 Interval 重复；松开调用 ReleaseCallback。
+/// 仅支持单键，不支持组合键；按下即触发；RepeatWhileHeld 的热键按住期间按 Interval 重复；松开调用 ReleaseCallback。
 /// 仅当游戏窗口在前台时生效。全部在 UI 线程（DispatcherTimer）上判定与回调。
 /// </summary>
 public static class GamepadHotkeys
@@ -103,7 +103,7 @@ public static class GamepadHotkeys
 
 	private const uint BitY = 32768u;
 
-	// 显示与解析都用这一张表，顺序即组合键显示顺序
+	// 显示与解析都用这一张表
 	private static readonly (uint Bit, string Name)[] Names = new(uint, string)[16]
 	{
 		(BitLB, "LB"),
@@ -142,6 +142,8 @@ public static class GamepadHotkeys
 
 	private static uint s_captureAccum;
 
+	private static uint s_capturePrevMask;
+
 	private static double s_captureStartedMs;
 
 	private static double s_captureLastDownMs;
@@ -150,7 +152,7 @@ public static class GamepadHotkeys
 
 	public static bool IsCapturing => s_capturing;
 
-	/// <summary>规范化组合键字符串（如 " a + lb " → "LB+A"）；空串/非法返回 ""。</summary>
+	/// <summary>规范化单键字符串（如 " a " → "A"）；空串/组合键/非法返回 ""。</summary>
 	public static string Normalize(string? combo)
 	{
 		if (!TryParseBinding(combo, out uint mask))
@@ -172,45 +174,31 @@ public static class GamepadHotkeys
 	private static bool TryParseBinding(string? combo, out uint mask)
 	{
 		mask = 0u;
-		if (string.IsNullOrWhiteSpace(combo))
+		if (string.IsNullOrWhiteSpace(combo) || combo.Contains('+'))
 		{
 			return false;
 		}
-		uint num = 0u;
-		foreach (string part in combo.Split('+'))
-		{
-			string text = part.Trim();
-			if (text.Length != 0)
-			{
-				if (!NameToBit.TryGetValue(text, out uint value))
-				{
-					return false;
-				}
-				num |= value;
-			}
-		}
-		if (num == 0u)
+		if (!NameToBit.TryGetValue(combo.Trim(), out uint value))
 		{
 			return false;
 		}
-		mask = num;
+		mask = value;
 		return true;
 	}
 
 	private static string FormatMask(uint mask)
 	{
-		List<string> list = new List<string>(4);
 		for (int i = 0; i < Names.Length; i++)
 		{
-			if ((mask & Names[i].Bit) != 0u)
+			if (mask == Names[i].Bit)
 			{
-				list.Add(Names[i].Name);
+				return Names[i].Name;
 			}
 		}
-		return string.Join("+", list);
+		return "";
 	}
 
-	public static bool IsComboInUse(string combo, GlobalHotkey except)
+	public static bool IsButtonInUse(string combo, GlobalHotkey except)
 	{
 		string text = Normalize(combo);
 		if (text.Length == 0)
@@ -270,6 +258,7 @@ public static class GamepadHotkeys
 		s_capturing = true;
 		s_captureDone = completed;
 		s_captureAccum = 0u;
+		s_capturePrevMask = 0u;
 		s_captureSawDown = false;
 		double totalMilliseconds = Clock.Elapsed.TotalMilliseconds;
 		s_captureStartedMs = totalMilliseconds;
@@ -426,15 +415,23 @@ public static class GamepadHotkeys
 		{
 			if (mask != 0u)
 			{
-				s_captureAccum |= mask;
+				if (s_captureAccum == 0u)
+				{
+					// 只取第一个按下的单键，忽略后续同时按下的其他按键
+					uint fresh = mask & ~s_capturePrevMask;
+					uint source = fresh != 0u ? fresh : mask;
+					s_captureAccum = source & (~source + 1u);
+				}
 				s_captureSawDown = true;
 				s_captureLastDownMs = now;
+				s_capturePrevMask = mask;
 				if (now - s_captureStartedMs > CaptureTimeoutMs)
 				{
 					FinishCapture(s_captureAccum);
 				}
 				return;
 			}
+			s_capturePrevMask = 0u;
 			if (s_captureSawDown && now - s_captureLastDownMs >= CaptureQuietMs)
 			{
 				FinishCapture(s_captureAccum);
@@ -462,6 +459,7 @@ public static class GamepadHotkeys
 		Action<string?> action = s_captureDone;
 		s_captureDone = null;
 		s_captureAccum = 0u;
+		s_capturePrevMask = 0u;
 		try
 		{
 			action?.Invoke(combo);

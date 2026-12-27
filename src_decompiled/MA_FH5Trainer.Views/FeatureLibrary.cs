@@ -954,7 +954,7 @@ internal sealed class FeatureLibrary : IDisposable
 				GamepadHotkeys.CancelCapture();
 				return;
 			}
-			gamepadBind.Content = "请按手柄按键组合…";
+			gamepadBind.Content = "请按手柄按键…";
 			gamepadState.Text = "手柄：等待输入（按 Esc 取消）";
 			GamepadHotkeys.BeginCapture(delegate(string? combo)
 			{
@@ -967,12 +967,12 @@ internal sealed class FeatureLibrary : IDisposable
 				string normalized = GamepadHotkeys.Normalize(combo);
 				if (normalized.Length == 0)
 				{
-					gamepadState.Text = "手柄：无效的组合键";
+					gamepadState.Text = "手柄：无效的按键";
 					return;
 				}
-				if (GamepadHotkeys.IsComboInUse(normalized, key2))
+				if (GamepadHotkeys.IsButtonInUse(normalized, key2))
 				{
-					gamepadState.Text = "手柄：该组合已被其他功能使用（" + GamepadHotkeys.Display(normalized) + "）";
+					gamepadState.Text = "手柄：该按键已被其他功能使用（" + GamepadHotkeys.Display(normalized) + "）";
 					return;
 				}
 				key2.GamepadCombo = normalized;
