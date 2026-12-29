@@ -58,10 +58,7 @@ public class App : Application
 	private static IHost CreateHost()
 	{
 		StartupDiagnostics.Stage("host.build.begin");
-		IHost result = Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder().ConfigureAppConfiguration(delegate(IConfigurationBuilder c)
-		{
-			c.SetBasePath(AppContext.BaseDirectory);
-		}).ConfigureServices(delegate(HostBuilderContext _, IServiceCollection services)
+		IHost result = new HostBuilder().ConfigureServices(delegate(HostBuilderContext _, IServiceCollection services)
 		{
 			services.AddHostedService<ApplicationHostService>();
 			services.AddSingleton<MetroWindow, MainWindow>();
@@ -201,7 +198,7 @@ public class App : Application
 			_contentLoaded = true;
 			base.Startup += App_OnStartup;
 			base.Exit += App_OnExit;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.7.0;component/app.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.8.0;component/app.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}

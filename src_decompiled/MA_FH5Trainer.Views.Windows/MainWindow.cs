@@ -37,7 +37,13 @@ public class MainWindow : MetroWindow, IComponentConnector
 {
 	private readonly FeatureLibrary _library;
 
-	private readonly CarPackPage _carpack;
+	private CarPackPage? _carpack;
+
+	private bool _carpackAttached;
+
+	private RadarSettings? _pendingRadar;
+
+	private CarPackPage Carpack => _carpack ??= new CarPackPage();
 
 	private readonly SettingsStore _settingsStore;
 
@@ -101,7 +107,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 
 	public Theming Theming => MA_FH5Trainer.Resources.Theme.Theming.GetInstance();
 
-	internal Pose? PlayerPose => _carpack.PlayerPose(ViewModel.TargetPid);
+	internal Pose? PlayerPose => Carpack.PlayerPose(ViewModel.TargetPid);
 
 	private static void VerifyMatrixDiagnosticSmoke()
 	{
@@ -243,7 +249,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 
 	internal bool IsCarpackShortcut(HotKey key)
 	{
-		return _carpack.UsesShortcut(key);
+		return Carpack.UsesShortcut(key);
 	}
 
 	internal void NotifyGameRequired()
@@ -277,8 +283,6 @@ public class MainWindow : MetroWindow, IComponentConnector
 		}
 		_library = new FeatureLibrary(ViewModel);
 		_library.PrepareHotkeys();
-		_carpack = new CarPackPage();
-		_library.CaptureConfiguration();
 		_settingsStore = new SettingsStore(App.IsUiSmoke ? Path.Combine(App.SmokeDirectory, "settings.json") : Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "FH5Socks", "settings.json"));
 		if (!App.IsUiSmoke)
 		{
@@ -293,7 +297,24 @@ public class MainWindow : MetroWindow, IComponentConnector
 		base.Loaded += delegate
 		{
 			ApplyBrandingVisual(this);
-			_ = InitializeViewModel();
+			base.Dispatcher.BeginInvoke(new Action(delegate
+			{
+				if (!_closed)
+				{
+					CarPackPage carpack = Carpack;
+					if (_pendingRadar != null)
+					{
+						carpack.RestoreConfiguration(_pendingRadar, activate: true);
+						_pendingRadar = null;
+					}
+					_carpackAttached = true;
+					if (_group == -1 && !ContentPanel.Children.Contains(carpack))
+					{
+						ContentPanel.Children.Add(carpack);
+					}
+				}
+				_ = InitializeViewModel();
+			}), System.Windows.Threading.DispatcherPriority.Background);
 		};
 		checked
 		{
@@ -338,8 +359,11 @@ public class MainWindow : MetroWindow, IComponentConnector
 			base.Loaded += delegate
 			{
 				_lastDiagnosticTick = Stopwatch.GetTimestamp();
-				RecordRuntimeSnapshot(0.0);
 				_diagnosticTimer.Start();
+				base.Dispatcher.BeginInvoke(new Action(delegate
+				{
+					RecordRuntimeSnapshot(0.0);
+				}), System.Windows.Threading.DispatcherPriority.Background);
 			};
 			base.Closed += delegate
 			{
@@ -358,7 +382,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 			_configurationGeneration++;
 			_library.Dispose();
 			ViewModel.Close();
-			_carpack.Dispose();
+			_carpack?.Dispose();
 			GamepadHotkeys.Stop();
 			HotkeysManager.ShutdownSystemHook();
 			Instance = null;
@@ -411,7 +435,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 				uiTickGapMs = uiTickGapMs,
 				configurationGeneration = _configurationGeneration,
 				features = _library.DiagnosticSummary(),
-				radar = _carpack.CaptureConfiguration()
+				radar = Carpack.CaptureConfiguration()
 			};
 			Task.Run(delegate
 			{
@@ -465,11 +489,14 @@ public class MainWindow : MetroWindow, IComponentConnector
 				hotkey.GamepadCombo = GamepadHotkeys.Normalize(value.Gamepad);
 			}
 		}
-		Theming.Apply(_savedSettings.LightTheme);
+		if (Theming.IsLight != _savedSettings.LightTheme)
+		{
+			Theming.Apply(_savedSettings.LightTheme);
+		}
 		ThemeButton.Content = (Theming.IsLight ? "深色主题" : "浅色主题");
 		if (radar)
 		{
-			_carpack.RestoreConfiguration(_savedSettings.Radar, activate: true);
+			_pendingRadar = _savedSettings.Radar;
 		}
 		FooterMessage.Text = "已加载保存的配置，等待进入游戏后启用";
 	}
@@ -546,7 +573,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 				LightTheme = Theming.IsLight,
 				Features = _library.CaptureConfiguration(),
 				Hotkeys = ViewModel.Hotkeys.ToDictionary((GlobalHotkey k) => k.Name, (GlobalHotkey k) => new ShortcutSettings(k.Key.ToString(), k.Modifier.ToString(), string.IsNullOrEmpty(k.GamepadCombo) ? null : k.GamepadCombo)),
-				Radar = _carpack.CaptureConfiguration()
+				Radar = Carpack.CaptureConfiguration()
 			};
 			_settingsStore.Save(savedSettings);
 			_savedSettings = savedSettings;
@@ -597,11 +624,14 @@ public class MainWindow : MetroWindow, IComponentConnector
 				EnglishHeading.Text = "CAR PACK & RADAR";
 				PageHeading.Text = "车包与雷达";
 				PageDescription.Text = "车包地图标记、雷达与等级筛选。";
-				if (_carpack.Parent is Panel panel)
+				if (_carpack?.Parent is Panel panel)
 				{
 					panel.Children.Remove(_carpack);
 				}
-				ContentPanel.Children.Add(_carpack);
+				if (_carpackAttached && _carpack != null)
+				{
+					ContentPanel.Children.Add(_carpack);
+				}
 				PageScroll.ScrollToTop();
 				return;
 			}
@@ -831,22 +861,22 @@ public class MainWindow : MetroWindow, IComponentConnector
 					throw new InvalidOperationException("界面修改器版本与本次发布版本不一致。");
 				}
 				UpdateLayout();
-				if (PageVisuals(_carpack).OfType<Button>().Any((Button b) => object.Equals(b.Content, "启动读取")))
+				if (PageVisuals(Carpack).OfType<Button>().Any((Button b) => object.Equals(b.Content, "启动读取")))
 				{
 					throw new InvalidOperationException("车包页仍需手动启动读取。");
 				}
-				DataGrid dataGrid = PageVisuals(_carpack).OfType<DataGrid>().Single();
+				DataGrid dataGrid = PageVisuals(Carpack).OfType<DataGrid>().Single();
 				if (!dataGrid.Columns.Select((DataGridColumn c) => c.Header.ToString()).SequenceEqual<string>(new string[6] { "等级", "车型", "瞬移", "距离 / 米", "X", "Z" }))
 				{
 					throw new InvalidOperationException("车包表格缺少车型后的瞬移按钮列。");
 				}
-				if (PageVisuals(_carpack).OfType<TextBlock>().Any((TextBlock t) => t.Text.Contains("点击启动读取") || t.Text.Contains("叠加显示适用于窗口化") || t.Text == "车包坐标分布"))
+				if (PageVisuals(Carpack).OfType<TextBlock>().Any((TextBlock t) => t.Text.Contains("点击启动读取") || t.Text.Contains("叠加显示适用于窗口化") || t.Text == "车包坐标分布"))
 				{
 					throw new InvalidOperationException("车包页仍有已删除的说明或坐标分布图。");
 				}
 				MethodInfo methodInfo = typeof(CarPackPage).GetMethod("UpdateRows", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new InvalidOperationException("车包表格刷新入口缺失。");
 				Crate crate = new Crate(305418240uL, 120.0, 30.0, -540.0, 7, "测试车型");
-				methodInfo.Invoke(_carpack, new object[2]
+				methodInfo.Invoke(Carpack, new object[2]
 				{
 					new CarPackSnapshot(1234, new _003C_003Ez__ReadOnlySingleElementList<Crate>(crate), Array.Empty<MapFrame>(), new Pose(0.0, 0.0, 0.0, 0.0), "", "", Scanning: false),
 					new Crate[1] { crate }
@@ -862,7 +892,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 				{
 					X = 321.0
 				};
-				methodInfo.Invoke(_carpack, new object[2]
+				methodInfo.Invoke(Carpack, new object[2]
 				{
 					new CarPackSnapshot(1234, new _003C_003Ez__ReadOnlySingleElementList<Crate>(crate2), Array.Empty<MapFrame>(), null, "", "", Scanning: false),
 					new Crate[1] { crate2 }
@@ -872,11 +902,11 @@ public class MainWindow : MetroWindow, IComponentConnector
 				{
 					throw new InvalidOperationException("车包刷新重建了操作按钮或沿用了旧坐标。");
 				}
-				_carpack.RestoreConfiguration(new RadarSettings
+				Carpack.RestoreConfiguration(new RadarSettings
 				{
 					Running = false
 				}, activate: true);
-				if (!_carpack.CaptureConfiguration().Running)
+				if (!Carpack.CaptureConfiguration().Running)
 				{
 					throw new InvalidOperationException("旧配置仍可阻止车包自动读取。");
 				}
@@ -995,7 +1025,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 					throw new InvalidOperationException("启动页、导航顺序或默认主题不符合要求。");
 				}
 				ClickDisconnected(button);
-				ClickDisconnected(PageVisuals(_carpack).OfType<Button>().Single((Button b) => object.Equals(b.Content, "重新扫描")));
+				ClickDisconnected(PageVisuals(Carpack).OfType<Button>().Single((Button b) => object.Equals(b.Content, "重新扫描")));
 				int num5 = Array.FindIndex(_library.Groups.ToArray(), (FeatureGroup g) => g.Sections.SelectMany((FeatureSection s) => s.Items).Any((FeatureSpec f) => f.Id == "weather"));
 				int num6 = Array.FindIndex(_library.Groups[num5].Sections.ToArray(), (FeatureSection s) => s.Items.Any((FeatureSpec f) => f.Id == "weather"));
 				Navigate(num5, num6);
@@ -1131,7 +1161,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 				Capture(Path.Combine(folder, "驾驶物理界面.png"));
 				sidebar[0].IsChecked = true;
 				UpdateLayout();
-				if (_group != -1 || !ContentPanel.Children.Contains(_carpack))
+				if (_group != -1 || !ContentPanel.Children.Contains(Carpack))
 				{
 					throw new InvalidOperationException("车包页面切换失败。");
 				}
@@ -1334,7 +1364,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		globalHotkey.Key = Key.F11;
 		globalHotkey.Modifier = ModifierKeys.Control;
 		globalHotkey.Hotkey = new HotKey(Key.F11, ModifierKeys.Control);
-		_carpack.RestoreConfiguration(new RadarSettings
+		Carpack.RestoreConfiguration(new RadarSettings
 		{
 			Port = 9000,
 			Range = 2000,
@@ -1387,7 +1417,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 				throw new InvalidOperationException($"持续开关或单次操作恢复行为不正确：{tuple}, {activations}, {toggle2.IsOn}, {actions}");
 			}
 			Dictionary<string, FeatureSettings> dictionary = _library.CaptureConfiguration();
-			if (dictionary["weather"].Values[0] != new InputSetting("choice", "3") || dictionary["weather"].Values[1] != new InputSetting("slider", "60") || dictionary["time"].Values[0].Value != "23" || dictionary["time"].Values[1].Value != "59" || _carpack.CaptureConfiguration().Port != 9000 || ViewModel.Hotkeys.Single((GlobalHotkey k) => k.Name == "瞬移").Modifier != ModifierKeys.Control)
+			if (dictionary["weather"].Values[0] != new InputSetting("choice", "3") || dictionary["weather"].Values[1] != new InputSetting("slider", "60") || dictionary["time"].Values[0].Value != "23" || dictionary["time"].Values[1].Value != "59" || Carpack.CaptureConfiguration().Port != 9000 || ViewModel.Hotkeys.Single((GlobalHotkey k) => k.Name == "瞬移").Modifier != ModifierKeys.Control)
 			{
 				throw new InvalidOperationException("恢复天气类型、强度、雷达或快捷键失败。");
 			}
@@ -1401,7 +1431,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 			toggle2.IsOn = false;
 			_savedSettings = null;
 			ViewModel.Attached = false;
-			_carpack.RestoreConfiguration(new RadarSettings(), activate: false);
+			Carpack.RestoreConfiguration(new RadarSettings(), activate: false);
 			Theming.Apply(light: false);
 			ThemeButton.Content = "浅色主题";
 		}
@@ -1435,7 +1465,7 @@ public class MainWindow : MetroWindow, IComponentConnector
 		if (!_contentLoaded)
 		{
 			_contentLoaded = true;
-			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.7.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
+			Uri resourceLocator = new Uri("/MA_FH5Trainer;V0.1.8.0;component/views/windows/mainwindow.xaml", UriKind.Relative);
 			Application.LoadComponent(this, resourceLocator);
 		}
 	}

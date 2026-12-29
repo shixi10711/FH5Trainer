@@ -44,6 +44,8 @@ internal sealed class FeatureLibrary : IDisposable
 
 	private bool _initialized;
 
+	private IReadOnlyDictionary<string, FeatureSettings>? _pendingSettings;
+
 	private Task? _teleportPreparation;
 
 	public IReadOnlyList<FeatureGroup> Groups { get; }
@@ -66,8 +68,6 @@ internal sealed class FeatureLibrary : IDisposable
 
 	public void PrepareHotkeys()
 	{
-		Get("Handling");
-		Get("TimerFreezes");
 		Source source = Get("Misc");
 		Button button = Named<Button>(source, "TeleportButton");
 		if (button == null)
@@ -468,6 +468,13 @@ internal sealed class FeatureLibrary : IDisposable
 			break;
 		default:
 			throw new InvalidOperationException("未映射的功能：" + f.Id);
+		}
+		if (_pendingSettings != null && _pendingSettings.TryGetValue(f.Id, out FeatureSettings? saved) && saved?.Values != null)
+		{
+			for (int i = 0; i < Math.Min(saved.Values.Count, controls.Count); i = checked(i + 1))
+			{
+				WriteInput(controls[i], saved.Values[i]);
+			}
 		}
 		(Source, ToggleSwitch, List<FrameworkElement>) tuple = (source, toggle, controls);
 		_parts[f.Id] = tuple;
@@ -1050,17 +1057,7 @@ internal sealed class FeatureLibrary : IDisposable
 
 	public void RestoreParameters(IReadOnlyDictionary<string, FeatureSettings> settings)
 	{
-		foreach (FeatureSpec item in Groups.SelectMany((FeatureGroup g) => g.Sections).SelectMany((FeatureSection s) => s.Items))
-		{
-			if (settings.TryGetValue(item.Id, out FeatureSettings value) && value?.Values != null)
-			{
-				(Source, ToggleSwitch, List<FrameworkElement>) tuple = Parts(item);
-				for (int i = 0; i < Math.Min(value.Values.Count, tuple.Item3.Count); i = checked(i + 1))
-				{
-					WriteInput(tuple.Item3[i], value.Values[i]);
-				}
-			}
-		}
+		_pendingSettings = settings;
 	}
 
 	public async Task<(int Restored, int Failed)> RestoreEnabled(IReadOnlyDictionary<string, FeatureSettings> settings, Func<bool> current)
